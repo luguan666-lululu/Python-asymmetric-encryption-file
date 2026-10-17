@@ -24,3 +24,6 @@ dist/
 # Local dated research / benchmark directories and publication staging.
 /*_20??????/
 /发布准备_v1.1/
+
+# PyInstaller generates local build configuration.
+*.spec
