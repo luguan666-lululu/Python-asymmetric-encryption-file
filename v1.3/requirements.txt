@@ -4,3 +4,9 @@ pycryptodome==4.6.0
 PyQt6==6.11.0
 pathvalidate==3.3.1
 liboqs-python==0.17.0
+
+# Transitive dependencies for CPython 3.15.2 on Windows x64.
+cffi==2.1.1
+pycparser==3.11
+PyQt6-sip==13.13.0
+PyQt6-Qt6==6.11.2

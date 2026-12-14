@@ -80,4 +80,4 @@ pyinstaller --onefile --add-data "untitled.ui;." 加密程序v1.1.py
 
 仓库保留正式源码、UI、依赖清单、说明和原有许可证，不提交实际密钥、通信密文、测试文件、缓存及构建输出。
 
-v1.3 本次提交提供源码和构建配置，不附带可执行文件。旧版发布附件保持原样。
+[v1.3 预发布页](https://github.com/luguan666-lululu/Python-asymmetric-encryption-file/releases/tag/v1.3) 提供 `PAEF-v1.3-Windows-x64.exe` 和第三方许可清单。可执行文件与源码分开存放。旧版发布附件保持原样。

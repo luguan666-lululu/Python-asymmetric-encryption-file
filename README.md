@@ -12,15 +12,60 @@
 
 [更新记录](CHANGELOG.md) · [迁移与旧版兼容性](docs/UPGRADE_GUIDANCE.md) · [构建说明](docs/RELEASE_GUIDE.md) · [历史发布](https://github.com/luguan666-lululu/Python-asymmetric-encryption-file/releases)
 
-## 运行 v1.3
+## Windows x64 直接运行
 
-已在 Windows x64 上验证。先按[安装说明](docs/RELEASE_GUIDE.md)准备原生 liboqs 0.17.0 和 Python 依赖。仅安装 Python 绑定不会提供编译好的 DLL。请在可写的版本目录启动，程序在当前工作目录读取界面、密钥和密文并保存输出。
+[下载 Windows x64 单文件程序](https://github.com/luguan666-lululu/Python-asymmetric-encryption-file/releases/download/v1.3/PAEF-v1.3-Windows-x64.exe) · [v1.3 发布页](https://github.com/luguan666-lululu/Python-asymmetric-encryption-file/releases/tag/v1.3) · [第三方许可与组件清单](https://github.com/luguan666-lululu/Python-asymmetric-encryption-file/releases/download/v1.3/THIRD-PARTY-NOTICES.txt)
 
-在仓库根目录打开 PowerShell，按安装说明创建虚拟环境后运行
+在 Windows 11 x64 上测试。下载 `PAEF-v1.3-Windows-x64.exe`（49.84 MiB），将它放在单独的可写目录中使用。EXE 内含 CPython、Qt、Python 运行依赖、界面文件和 `oqs.dll`，无需单独安装 Python、OpenSSL、liboqs 或构建工具。启动时需有可写的临时目录。启用私钥密码保护时，Argon2id 单次派生约需 512 MiB 内存。
+
+**此 EXE 未进行 Windows 代码签名。** 可在下载目录执行以下 PowerShell 命令，将结果与下方 SHA-256 比较。不要运行摘要不一致的文件。
+
+```powershell
+(Get-FileHash -Algorithm SHA256 -LiteralPath '.\PAEF-v1.3-Windows-x64.exe').Hash
+```
+
+```text
+6a53b9461c051de70d66cdb62c6f7680f86cd3006a68c8e1317b0fe9c97e9562
+```
+
+## v1.3 完整依赖
+
+下表列出本次 Windows x64 环境的版本。按源码运行需要前四行，重新打包还需安装构建依赖。Python 标准库随 CPython 提供。
+
+| 用途 | 组件与版本 |
+| --- | --- |
+| 解释器 | CPython 3.15.2 x64 |
+| 原生共享库 | [liboqs 0.17.0](https://github.com/open-quantum-safe/liboqs/releases/tag/0.17.0)，启用 HQC-5 v5.1.0，提供 `bin\oqs.dll` |
+| Python 直接依赖 | `cryptography==51.0.1`、`pycryptodome==4.6.0`、`PyQt6==6.11.0`、`pathvalidate==3.3.1`、`liboqs-python==0.17.0` |
+| Python 间接依赖 | `cffi==2.1.1`、`pycparser==3.11`、`PyQt6-sip==13.13.0`、`PyQt6-Qt6==6.11.2` |
+| 打包工具 | `PyInstaller==6.22.3`、`pyinstaller-hooks-contrib==2026.8` |
+| 打包工具的其余依赖 | `altgraph==0.17.5`、`packaging==26.3`、`pefile==2024.8.26`、`pywin32-ctypes==0.2.3`、`setuptools==84.2.1` |
+| 仅自行编译 liboqs 时需要 | Git、CMake、Visual Studio 的 MSVC x64 C/C++ 工具链和 Windows SDK |
+
+`Crypto` 模块由 `pycryptodome` 提供。v1.3 不需要安装旧版的 `pqcrypto`。本次环境中，CPython 的 ssl 模块使用 OpenSSL 3.5.9，cryptography 使用 OpenSSL 4.1.1。EXE 也包含 Qt 6.11.2、libffi 和所需的 MSVC 运行时文件。详细 DLL 列表见[组件清单](https://github.com/luguan666-lululu/Python-asymmetric-encryption-file/releases/download/v1.3/THIRD-PARTY-NOTICES.txt)。
+
+### 从源码运行
+
+先[准备原生 liboqs](docs/RELEASE_GUIDE.md)。`pip` 安装的 `liboqs-python` 只提供绑定。请将 `oqs.dll` 放在 `$HOME\_oqs\bin`，或将 `OQS_INSTALL_PATH` 设为包含 `bin` 子目录的安装根目录。找不到 DLL 时，绑定可能尝试联网编译。请避免 PATH 中有其他版本的同名 DLL。
+
+从仓库根目录打开 PowerShell，确认 `python` 指向 64 位 Python 3.15.2。以下命令会使用[锁定的运行依赖](v1.3/requirements.txt)创建本地环境。
 
 ```powershell
 Set-Location .\v1.3
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -c "import oqs; print(oqs.oqs_version(), oqs.oqs_python_version()); print(oqs.KeyEncapsulation('HQC-5').details)"
 .\.venv\Scripts\python.exe .\加密程序v1.3.py
+```
+
+### 重新打包
+
+关闭程序，仍在 `v1.3` 目录执行。构建清单[包含全部运行依赖](v1.3/requirements-build.txt)。输出为 `dist-hqc\加密程序v1.3.exe`。发布附件仅调整了文件名。重新构建的二进制摘要可能不同。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\.venv\Scripts\python.exe -m PyInstaller --distpath dist-hqc --workpath build-hqc PAEF-HQC.spec
 ```
 
 ## Alice 与 Bob 如何交换消息和文件
@@ -88,5 +133,5 @@ Alice 输入 `Bob`，生成 `Bob——私钥` 和 `Bob——公钥`，刚生成�
 
 ## 许可证
 
-保留仓库原有 [Apache License 2.0](LICENSE)。第三方依赖遵循各自许可证。
+项目自有源码采用 [Apache License 2.0](LICENSE)。Windows 组合程序包含 GPLv3 版 PyQt6，组合程序按 GPLv3 分发。各组件保留各自许可，详见[许可文本和对应源码入口](https://github.com/luguan666-lululu/Python-asymmetric-encryption-file/releases/download/v1.3/THIRD-PARTY-NOTICES.txt)。
 

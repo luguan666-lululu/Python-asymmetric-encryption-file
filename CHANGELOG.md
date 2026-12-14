@@ -2,6 +2,7 @@
 
 ## v1.3 实验版 — 2026-12-14
 
+- [Windows x64 预发布](https://github.com/luguan666-lululu/Python-asymmetric-encryption-file/releases/tag/v1.3) 提供单文件 EXE、第三方许可清单和校验说明。补全 Windows 环境的间接依赖与构建依赖。
 - 使用 liboqs 0.17.0 的 HQC-5 v5.1.0 和 32 字节 HQC 私钥种子，移除 pqcrypto 依赖。
 - ML-KEM-1024 与 HQC-5 各封装一次，通过 HKDF-SHA3-512 派生会话材料。文件与消息分别使用独立的协议标识。
 - 文件分块调整为 4 MiB。保留双签名、双层 AEAD 和顺序提示。
