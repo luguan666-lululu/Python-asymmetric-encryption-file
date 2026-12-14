@@ -1,0 +1,6 @@
+# Windows x64, Python 3.15.2. Native liboqs 0.17.0 is installed separately.
+cryptography==51.0.1
+pycryptodome==4.6.0
+PyQt6==6.11.0
+pathvalidate==3.3.1
+liboqs-python==0.17.0

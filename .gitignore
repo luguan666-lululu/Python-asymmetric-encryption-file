@@ -27,3 +27,9 @@ dist/
 
 # PyInstaller generates local build configuration.
 *.spec
+
+# v1.3 build settings are part of the source release.
+!/v1.3/PAEF-HQC.spec
+/v1.3/build-hqc/
+/v1.3/dist-hqc/
+/v1.3/test
